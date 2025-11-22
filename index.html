@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal SMK V7 - Edisi Lengkap</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; overflow-x: hidden; font-size: 14px; }
+        
+        /* Animasi Background */
+        .bg-animated {
+            background: linear-gradient(-45deg, #0f172a, #334155, #1e293b, #475569);
+            background-size: 400% 400%; animation: gradientBG 15s ease infinite;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+        }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .section-header {
+            border-left: 4px solid #4f46e5; padding-left: 10px; margin-bottom: 15px; margin-top: 25px;
+            color: #1e293b; font-weight: 800; font-size: 1.1em; letter-spacing: -0.5px;
+        }
+
+        /* Input Styles - Compact & Clean */
+        .input-compact {
+            background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; width: 100%;
+            font-size: 0.9rem; transition: all 0.2s;
+        }
+        .input-compact:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); outline: none; background: #fff; }
+        
+        label { font-size: 0.8rem; font-weight: 700; color: #64748b; margin-bottom: 4px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Buttons */
+        .nav-btn.active { background: #4f46e5; color: white; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
+        .music-float { position: fixed; bottom: 20px; right: 20px; z-index: 50; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0% {transform: translateY(0px);} 50% {transform: translateY(-10px);} 100% {transform: translateY(0px);} }
+    </style>
+</head>
+<body>
+
+    <div class="bg-animated"></div>
+
+    <div class="container mx-auto px-2 py-6 max-w-7xl relative z-10">
+        
+        <div class="glass-panel p-4 mb-4 flex flex-col md:flex-row justify-between items-center gap-4 animate__animated animate__fadeInDown">
+            <div>
+                <h1 class="text-2xl font-extrabold text-gray-800">Jurnal Mengajar SMK <span class="text-indigo-600">Pro V7</span></h1>
+                <p class="text-gray-500 text-xs">Administrasi Lengkap • 24 Kelas • Model Pembelajaran</p>
+            </div>
+            <div onclick="openConfigModal()" class="bg-indigo-50 px-4 py-2 rounded-lg cursor-pointer hover:bg-indigo-100 transition border border-indigo-200 text-right">
+                <div class="text-[10px] text-indigo-500 font-bold uppercase">Profil Guru</div>
+                <div class="font-bold text-gray-800 text-sm" id="displayNama">Set Profil</div>
+                <div class="text-[10px] text-gray-600" id="displayMapel">-</div>
+            </div>
+        </div>
+
+        <div class="flex justify-center gap-3 mb-6 animate__animated animate__fadeInUp">
+            <button onclick="switchTab('input')" class="nav-btn active px-6 py-2 rounded-full font-bold bg-white text-gray-600 shadow-sm text-sm transition">✏️ Input Jurnal</button>
+            <button onclick="switchTab('list')" class="nav-btn px-6 py-2 rounded-full font-bold bg-white text-gray-600 shadow-sm text-sm transition">📚 Database</button>
+        </div>
+
+        <div id="tab-input" class="glass-panel p-6 animate__animated animate__fadeIn">
+            <form id="journalForm">
+                
+                <div class="section-header mt-0">A. Identitas & Waktu Pelaksanaan</div>
+                <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-4">
+                    <div class="col-span-2 md:col-span-2">
+                        <label>Tanggal</label>
+                        <input type="date" id="tanggal" required class="input-compact">
+                    </div>
+                    <div class="col-span-2 md:col-span-2">
+                        <label>Kelas (24 Rombel)</label>
+                        <select id="kelas" required class="input-compact text-sm">
+                            <option value="">-- Pilih Kelas --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Jam Masuk</label>
+                        <input type="time" id="jam_masuk" required class="input-compact">
+                    </div>
+                    <div>
+                        <label>Jam Keluar</label>
+                        <input type="time" id="jam_keluar" required class="input-compact">
+                    </div>
+                </div>
+
+                <div class="section-header">B. Desain & Model Pembelajaran</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div class="md:col-span-3">
+                        <label>Capaian Pembelajaran (CP)</label>
+                        <textarea id="cp" rows="2" class="input-compact" placeholder="Tuliskan capaian pembelajaran fase..."></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label>Tujuan Pembelajaran (TP)</label>
+                        <textarea id="tp" rows="2" class="input-compact" placeholder="Kompetensi yang ingin dicapai..."></textarea>
+                    </div>
+                     <div>
+                        <label>Topik Pembelajaran</label>
+                        <textarea id="topik" rows="2" class="input-compact" placeholder="Tema hari ini..." required></textarea>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                    <div>
+                        <label class="text-indigo-600">Model Pembelajaran</label>
+                        <input list="model_list" id="model_pembelajaran" class="input-compact font-semibold" placeholder="Pilih/Ketik..." required>
+                        <datalist id="model_list">
+                            <option value="Problem Based Learning (PBL)">
+                            <option value="Project Based Learning (PjBL)">
+                            <option value="Discovery Learning">
+                            <option value="Inquiry Learning">
+                            <option value="Teaching Factory (TeFa)">
+                            <option value="Cooperative Learning">
+                        </datalist>
+                    </div>
+                    <div>
+                        <label>Lintas Disiplin Ilmu</label>
+                        <input type="text" id="lintas_ilmu" class="input-compact" placeholder="Mapel terkait...">
+                    </div>
+                    <div>
+                        <label>Pemanfaatan Digital</label>
+                        <input type="text" id="digital" class="input-compact" placeholder="LMS, Quizizz, Video...">
+                    </div>
+                     <div>
+                        <label>Lingkungan Belajar</label>
+                        <input type="text" id="lingkungan" class="input-compact" placeholder="Kelas, Bengkel, Lab...">
+                    </div>
+                </div>
+
+                <div class="section-header">C. Penilaian (Asesmen) & Penugasan</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label>Bentuk Penilaian / Asesmen</label>
+                        <textarea id="penilaian" rows="2" class="input-compact" placeholder="Contoh: Tes Tulis, Observasi Sikap, Unjuk Kerja..."></textarea>
+                    </div>
+                    <div>
+                        <label>Penugasan Siswa</label>
+                        <textarea id="penugasan" rows="2" class="input-compact" placeholder="PR, Laporan Praktikum, Job Sheet..."></textarea>
+                    </div>
+                </div>
+
+                <div class="section-header">D. Refleksi & Tindak Lanjut</div>
+                
+                <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 mb-4">
+                    <label class="mb-2">Profil Pelajar Pancasila (Centang)</label>
+                    <div class="flex flex-wrap gap-4 text-xs">
+                        <label class="inline-flex items-center !mb-0 !font-normal cursor-pointer"><input type="checkbox" id="p5_1" class="mr-1"> Beriman</label>
+                        <label class="inline-flex items-center !mb-0 !font-normal cursor-pointer"><input type="checkbox" id="p5_2" class="mr-1"> Kebinekaan</label>
+                        <label class="inline-flex items-center !mb-0 !font-normal cursor-pointer"><input type="checkbox" id="p5_3" class="mr-1"> Gotong Royong</label>
+                        <label class="inline-flex items-center !mb-0 !font-normal cursor-pointer"><input type="checkbox" id="p5_4" class="mr-1"> Mandiri</label>
+                        <label class="inline-flex items-center !mb-0 !font-normal cursor-pointer"><input type="checkbox" id="p5_5" class="mr-1"> Kritis</label>
+                        <label class="inline-flex items-center !mb-0 !font-normal cursor-pointer"><input type="checkbox" id="p5_6" class="mr-1"> Kreatif</label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label>Refleksi Guru</label>
+                        <textarea id="refleksi" rows="2" class="input-compact" placeholder="Apa yang berhasil/kurang hari ini?"></textarea>
+                    </div>
+                    <div>
+                        <label>Catatan Kejadian</label>
+                        <textarea id="catatan" rows="2" class="input-compact" placeholder="Kejadian khusus di kelas..."></textarea>
+                    </div>
+                    <div>
+                        <label>Materi Pertemuan Selanjutnya</label>
+                        <textarea id="materi_next" rows="2" class="input-compact" placeholder="Topik untuk pertemuan depan..."></textarea>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100 mb-6">
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <label>Hadir</label>
+                            <input type="number" id="hadir" class="input-compact text-center font-bold text-green-600" placeholder="0">
+                        </div>
+                        <div class="text-center">
+                            <label>Sakit</label>
+                            <input type="number" id="sakit" class="input-compact text-center font-bold text-yellow-600" placeholder="0">
+                        </div>
+                        <div class="text-center">
+                            <label>Izin/Alpha</label>
+                            <input type="number" id="izin" class="input-compact text-center font-bold text-red-600" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg transition transform active:scale-95 flex items-center justify-center gap-2">
+                    <span>💾</span> SIMPAN JURNAL LENGKAP
+                </button>
+            </form>
+        </div>
+
+        <div id="tab-list" class="hidden glass-panel p-6 animate__animated animate__fadeIn">
+            <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+                <h2 class="text-lg font-bold text-gray-800">📂 Database Jurnal</h2>
+                <div class="flex gap-2">
+                    <button onclick="downloadExcel()" class="bg-green-600 text-white px-3 py-2 rounded-lg font-bold text-xs shadow hover:bg-green-700 transition">📊 Excel</button>
+                    <button onclick="downloadPDF()" class="bg-red-600 text-white px-3 py-2 rounded-lg font-bold text-xs shadow hover:bg-red-700 transition">📄 PDF</button>
+                    <button onclick="clearAllData()" class="bg-gray-200 text-gray-600 px-3 py-2 rounded-lg font-bold text-xs hover:bg-gray-300 transition">Reset</button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-gray-200">
+                <table class="w-full text-xs text-left text-gray-600">
+                    <thead class="text-xs text-white uppercase bg-slate-700">
+                        <tr>
+                            <th class="px-3 py-3">Tanggal/Jam</th>
+                            <th class="px-3 py-3">Kelas</th>
+                            <th class="px-3 py-3">Model & Topik</th>
+                            <th class="px-3 py-3">Penilaian</th>
+                            <th class="px-3 py-3 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="bg-white"></tbody>
+                </table>
+                <div id="emptyState" class="text-center py-10 text-gray-400 hidden">Belum ada data.</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="music-float">
+        <button id="musicBtn" onclick="toggleMusic()" class="bg-indigo-600 text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center border-2 border-white text-xl transition hover:scale-110">🎵</button>
+    </div>
+    <audio id="bgMusic" loop><source src="https://cdn.pixabay.com/download/audio/2022/10/25/audio_5458066555.mp3?filename=motivational-day-112218.mp3" type="audio/mpeg"></audio>
+
+    <script>
+        const APP_KEY = 'JURNAL_SMK_V7';
+        const CONFIG_KEY = 'CONFIG_SMK_V7';
+        let isMusicPlaying = false;
+
+        // 24 Kelas SMK
+        const classList = [
+            "X TKR A", "X TKR B", "X TKR C", "X TKR D",
+            "XI TKR A", "XI TKR B", "XI TKR C", "XI TKR D",
+            "XII TKR A", "XII TKR B", "XII TKR C", "XII TKR D",
+            "X TSM A", "X TSM B", "XI TSM A", "XI TSM B", "XII TSM A", "XII TSM B",
+            "X TB A", "X TB B", "XI TB A", "XI TB B", "XII TB A", "XII TB B"
+        ];
+
+        window.onload = () => {
+            populateClasses(); checkConfig(); setTodayDate(); renderTable();
+        };
+
+        function populateClasses() {
+            const s = document.getElementById('kelas');
+            classList.forEach(c => { let o = document.createElement('option'); o.value=c; o.text=c; s.appendChild(o); });
+        }
+
+        function checkConfig() {
+            const c = JSON.parse(localStorage.getItem(CONFIG_KEY));
+            if(!c) openConfigModal(true); else updateUIConfig(c);
+        }
+
+        function updateUIConfig(c) {
+            document.getElementById('displayNama').innerText = c.nama || 'Guru';
+            document.getElementById('displayMapel').innerText = c.mapel || '-';
+        }
+
+        function openConfigModal(first = false) {
+            const c = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
+            Swal.fire({
+                title: 'Profil Guru',
+                html: `<input id="swal-nama" class="swal2-input" placeholder="Nama" value="${c.nama||''}"><input id="swal-mapel" class="swal2-input" placeholder="Mapel" value="${c.mapel||''}"><input id="swal-sekolah" class="swal2-input" placeholder="Sekolah" value="${c.sekolah||''}"><input id="swal-ta" class="swal2-input" placeholder="TA (2024/2025)" value="${c.ta||'2024/2025'}">`,
+                confirmButtonText: 'Simpan',
+                allowOutsideClick: !first,
+                preConfirm: () => ({ nama: document.getElementById('swal-nama').value, mapel: document.getElementById('swal-mapel').value, sekolah: document.getElementById('swal-sekolah').value, ta: document.getElementById('swal-ta').value })
+            }).then(r => { if(r.isConfirmed) { localStorage.setItem(CONFIG_KEY, JSON.stringify(r.value)); updateUIConfig(r.value); } });
+        }
+
+        function setTodayDate() { document.getElementById('tanggal').valueAsDate = new Date(); }
+        function switchTab(t) {
+            document.querySelectorAll('.glass-panel').forEach(e=>e.classList.add('hidden')); document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+            document.getElementById(t === 'input' ? 'tab-input' : 'tab-list').classList.remove('hidden');
+            event.target.classList.add('active'); if(t==='list') renderTable();
+        }
+        function toggleMusic() {
+            const a = document.getElementById('bgMusic'); 
+            if(isMusicPlaying) { a.pause(); document.getElementById('musicBtn').innerText='🎵'; }
+            else { a.volume=0.3; a.play(); document.getElementById('musicBtn').innerText='⏸️'; }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        // SAVE DATA
+        document.getElementById('journalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const p5 = [];
+            for(let i=1; i<=6; i++) if(document.getElementById(`p5_${i}`).checked) p5.push(i); // Simpan index saja biar hemat
+
+            const d = {
+                id: Date.now(),
+                tgl: document.getElementById('tanggal').value,
+                jam_in: document.getElementById('jam_masuk').value,
+                jam_out: document.getElementById('jam_keluar').value,
+                kelas: document.getElementById('kelas').value,
+                // Pedagogi
+                cp: document.getElementById('cp').value,
+                tp: document.getElementById('tp').value,
+                topik: document.getElementById('topik').value,
+                model: document.getElementById('model_pembelajaran').value,
+                lintas: document.getElementById('lintas_ilmu').value,
+                digital: document.getElementById('digital').value,
+                lingkungan: document.getElementById('lingkungan').value,
+                // Penilaian
+                nilai: document.getElementById('penilaian').value,
+                tugas: document.getElementById('penugasan').value,
+                // Refleksi
+                p5: p5.join(','), // ex: "1,3,5"
+                refleksi: document.getElementById('refleksi').value,
+                catatan: document.getElementById('catatan').value,
+                next: document.getElementById('materi_next').value,
+                // Absen
+                h: document.getElementById('hadir').value,
+                s: document.getElementById('sakit').value,
+                i: document.getElementById('izin').value
+            };
+
+            const db = JSON.parse(localStorage.getItem(APP_KEY) || '[]');
+            db.unshift(d);
+            localStorage.setItem(APP_KEY, JSON.stringify(db));
+
+            confetti({particleCount:100, spread:70, origin:{y:0.6}});
+            Swal.fire({title:'Tersimpan!', icon:'success', timer:1500, showConfirmButton:false});
+            this.reset(); setTodayDate();
+        });
+
+        function renderTable() {
+            const db = JSON.parse(localStorage.getItem(APP_KEY) || '[]');
+            const tb = document.getElementById('tableBody');
+            if(db.length===0) { tb.innerHTML=''; document.getElementById('emptyState').classList.remove('hidden'); return; }
+            document.getElementById('emptyState').classList.add('hidden');
+
+            tb.innerHTML = db.map(d => `
+                <tr class="border-b hover:bg-slate-50">
+                    <td class="px-3 py-3 whitespace-nowrap">
+                        <div class="font-bold">${d.tgl}</div>
+                        <div class="text-[10px] bg-slate-200 inline-block px-1 rounded">${d.jam_in} - ${d.jam_out}</div>
+                    </td>
+                    <td class="px-3 py-3"><span class="bg-indigo-100 text-indigo-700 px-2 py-1 rounded font-bold">${d.kelas}</span></td>
+                    <td class="px-3 py-3">
+                        <div class="font-bold text-gray-700 text-sm truncate w-40">${d.topik}</div>
+                        <div class="text-[10px] text-gray-500">Model: ${d.model}</div>
+                    </td>
+                    <td class="px-3 py-3 text-xs truncate w-32">${d.nilai}</td>
+                    <td class="px-3 py-3 text-center">
+                        <button onclick="del(${d.id})" class="text-red-500 hover:text-red-700">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function del(id) {
+            if(confirm('Hapus?')) {
+                const db = JSON.parse(localStorage.getItem(APP_KEY)).filter(x => x.id !== id);
+                localStorage.setItem(APP_KEY, JSON.stringify(db)); renderTable();
+            }
+        }
+        function clearAllData() { if(confirm('Reset semua?')) { localStorage.removeItem(APP_KEY); renderTable(); } }
+
+        // EXPORT EXCEL LENGKAP
+        function downloadExcel() {
+            const db = JSON.parse(localStorage.getItem(APP_KEY)||'[]');
+            const c = JSON.parse(localStorage.getItem(CONFIG_KEY)||'{}');
+            if(!db.length) return alert('Kosong');
+
+            const header = [
+                ['JURNAL MENGAJAR LENGKAP'],
+                [`GURU: ${c.nama}`, `MAPEL: ${c.mapel}`, `SEKOLAH: ${c.sekolah}`],
+                [],
+                ['Tanggal', 'Jam Masuk', 'Jam Keluar', 'Kelas', 'Topik', 'Model Pembelajaran', 'CP', 'TP', 'Lintas Ilmu', 'Digital', 'Lingkungan', 'Penilaian', 'Penugasan', 'Refleksi Guru', 'Catatan Kejadian', 'Materi Selanjutnya', 'Hadir', 'Sakit', 'Izin']
+            ];
+            const rows = db.map(d => [d.tgl, d.jam_in, d.jam_out, d.kelas, d.topik, d.model, d.cp, d.tp, d.lintas, d.digital, d.lingkungan, d.nilai, d.tugas, d.refleksi, d.catatan, d.next, d.h, d.s, d.i]);
+            
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(header.concat(rows));
+            XLSX.utils.book_append_sheet(wb, ws, "Jurnal");
+            XLSX.writeFile(wb, `Jurnal_${c.nama}.xlsx`);
+        }
+
+        // EXPORT PDF
+        function downloadPDF() {
+            const db = JSON.parse(localStorage.getItem(APP_KEY)||'[]');
+            const c = JSON.parse(localStorage.getItem(CONFIG_KEY)||'{}');
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('l', 'mm', 'a4');
+
+            doc.setFontSize(14); doc.text(c.sekolah||'SEKOLAH', 148, 15, {align:'center'});
+            doc.setFontSize(10); doc.text(`JURNAL MENGAJAR: ${c.nama} - ${c.mapel}`, 148, 22, {align:'center'});
+
+            doc.autoTable({
+                head: [['Tgl', 'Jam', 'Kls', 'Topik', 'Model', 'Penilaian', 'Refleksi', 'Next Materi']],
+                body: db.map(d => [d.tgl, `${d.jam_in}-${d.jam_out}`, d.kelas, d.topik, d.model, d.nilai, d.refleksi, d.next]),
+                startY: 30, styles: {fontSize:8}, columnStyles: {3:{cellWidth:40}, 6:{cellWidth:40}}
+            });
+            doc.save(`Jurnal_${c.nama}.pdf`);
+        }
+    </script>
+</body>
+</html>
